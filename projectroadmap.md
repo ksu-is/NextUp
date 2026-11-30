@@ -20,8 +20,8 @@
 
 - [x] Create the main Python file for NextUp
 - [x] Install PyQt5 and successfully launch the application
-- [ ] Create a graphical navigation sidebar
-- [ ] Design the game library interface
+- [x] Create a graphical navigation sidebar
+- [x] Design the game library interface
 - [ ] Create an Add Game window
 - [ ] Allow users to manually enter a game's title, genre, and platform
 - [ ] Implement game statuses (Not Started, Playing, Completed, Dropped)
