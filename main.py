@@ -3,7 +3,8 @@ import sys
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget,
     QHBoxLayout, QVBoxLayout, QLabel, QPushButton,
-    QScrollArea
+    QScrollArea, QDialog, QFormLayout, QLineEdit,
+    QComboBox, QDialogButtonBox, QMessageBox
 )
 
 # Start the application
@@ -42,27 +43,8 @@ sidebar_layout.addWidget(subtitle)
 sidebar_layout.addSpacing(20)
 
 # Create the main content area
-# Temporary game data for testing
-games = [
-    {
-        "title": "Elden Ring",
-        "genre": "Action RPG",
-        "platform": "Steam",
-        "status": "Playing"
-    },
-    {
-        "title": "Baldur's Gate 3",
-        "genre": "RPG",
-        "platform": "Steam",
-        "status": "Not Started"
-    },
-    {
-        "title": "Hollow Knight",
-        "genre": "Metroidvania",
-        "platform": "Steam",
-        "status": "Completed"
-    }
-]
+# Stored games entered by the user
+games = []
 
 # Create the main content area
 content = QWidget()
@@ -78,7 +60,6 @@ page_title.setObjectName("pageTitle")
 
 add_game_button = QPushButton("+ Add Game")
 add_game_button.setObjectName("addGame")
-add_game_button.setEnabled(False)
 
 header_layout.addWidget(page_title)
 header_layout.addStretch()
@@ -175,6 +156,89 @@ def change_page(page):
 
     game_layout.addStretch()
 
+# Open the Add Game window
+def add_game():
+    dialog = QDialog(window)
+    dialog.setWindowTitle("Add Game")
+    dialog.setMinimumWidth(400)
+
+    form_layout = QFormLayout(dialog)
+    form_layout.setContentsMargins(25, 25, 25, 25)
+    form_layout.setSpacing(15)
+
+    # Create input fields
+    title_input = QLineEdit()
+    title_input.setPlaceholderText("Enter game title")
+
+    genre_input = QLineEdit()
+    genre_input.setPlaceholderText("Enter genre")
+
+    platform_input = QLineEdit()
+    platform_input.setPlaceholderText("Enter platform")
+
+    # Create the status dropdown
+    status_input = QComboBox()
+    status_input.addItems([
+        "Not Started",
+        "Playing",
+        "Completed",
+        "Dropped"
+    ])
+
+    # Add the fields to the window
+    form_layout.addRow("Game Title:", title_input)
+    form_layout.addRow("Genre:", genre_input)
+    form_layout.addRow("Platform:", platform_input)
+    form_layout.addRow("Status:", status_input)
+
+    # Create Add Game and Cancel buttons
+    buttons = QDialogButtonBox(
+        QDialogButtonBox.Ok | QDialogButtonBox.Cancel
+    )
+
+    buttons.button(QDialogButtonBox.Ok).setText("Add Game")
+
+    form_layout.addRow(buttons)
+
+    # Save the user's game
+    def save_game():
+        title = title_input.text().strip()
+        genre = genre_input.text().strip()
+        platform = platform_input.text().strip()
+        status = status_input.currentText()
+
+        # Make sure all fields are completed
+        if not title or not genre or not platform:
+            QMessageBox.warning(
+                dialog,
+                "Missing Information",
+                "Please complete all fields."
+            )
+            return
+
+        # Create a new game dictionary
+        game = {
+            "title": title,
+            "genre": genre,
+            "platform": platform,
+            "status": status
+        }
+
+        games.append(game)
+
+        dialog.accept()
+
+    buttons.accepted.connect(save_game)
+    buttons.rejected.connect(dialog.reject)
+
+    # Refresh the library after adding a game
+    if dialog.exec_() == QDialog.Accepted:
+        change_page("My Library")
+
+
+# Connect the Add Game button to the function
+add_game_button.clicked.connect(add_game)
+
 # Display the library when NextUp launches
 change_page("My Library")
 
@@ -241,7 +305,7 @@ window.setStyleSheet("""
         font-size: 28px;
         font-weight: bold;
     }
-    
+
     QWidget#gameCard {
         background-color: #242630;
         border-radius: 8px;
@@ -292,7 +356,38 @@ window.setStyleSheet("""
         background-color: #37354f;
         color: #ffffff;
     }
+    QLineEdit, QComboBox {
+        background-color: #242630;
+        color: #f0f1f5;
+        border: 1px solid #393d49;
+        border-radius: 6px;
+        padding: 10px;
+        min-height: 20px;
+    }
 
+    QLineEdit:focus, QComboBox:focus {
+        border: 1px solid #a6a2ff;
+    }
+
+    QComboBox QAbstractItemView {
+        background-color: #242630;
+        color: #f0f1f5;
+        selection-background-color: #7771dc;
+    }
+
+    QDialog QPushButton {
+        background-color: #7771dc;
+        color: white;
+        border-radius: 6px;
+        padding: 10px 18px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    QDialog QPushButton:hover {
+        background-color: #8983ed;
+    }
+    
     QPushButton#playNext {
         background-color: #7771dc;
         color: white;

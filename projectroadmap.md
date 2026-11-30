@@ -22,9 +22,9 @@
 - [x] Install PyQt5 and successfully launch the application
 - [x] Create a graphical navigation sidebar
 - [x] Design the game library interface
-- [ ] Create an Add Game window
-- [ ] Allow users to manually enter a game's title, genre, and platform
-- [ ] Implement game statuses (Not Started, Playing, Completed, Dropped)
+- [x] Create an Add Game window
+- [x] Allow users to manually enter a game's title, genre, and platform
+- [x] Implement game statuses (Not Started, Playing, Completed, Dropped)
 - [ ] Allow users to update game information
 - [ ] Create a function to remove games from the library
 - [ ] Implement a SQLite database to save and load games
