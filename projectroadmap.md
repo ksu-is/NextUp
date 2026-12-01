@@ -30,7 +30,7 @@
 - [x] Implement a SQLite database to save and load games
 - [x] Test all basic functionality and fix errors
 - [x] Complete at least six meaningful GitHub commits
-- [ ] Complete the Sprint 2 Review and Log
+- [x] Complete the Sprint 2 Review and Log
 
 ## Future Features
 
