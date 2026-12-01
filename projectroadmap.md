@@ -27,9 +27,9 @@
 - [x] Implement game statuses (Not Started, Playing, Completed, Dropped)
 - [x] Allow users to update game information
 - [x] Create a function to remove games from the library
-- [ ] Implement a SQLite database to save and load games
-- [ ] Test all basic functionality and fix errors
-- [ ] Complete at least six meaningful GitHub commits
+- [x] Implement a SQLite database to save and load games
+- [x] Test all basic functionality and fix errors
+- [x] Complete at least six meaningful GitHub commits
 - [ ] Complete the Sprint 2 Review and Log
 
 ## Future Features

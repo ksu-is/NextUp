@@ -1,5 +1,7 @@
 
 import sys
+import sqlite3
+from database import load_games, save_games
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget,
     QHBoxLayout, QVBoxLayout, QLabel, QPushButton,
@@ -43,8 +45,34 @@ sidebar_layout.addWidget(subtitle)
 sidebar_layout.addSpacing(20)
 
 # Create the main content area
-# Stored games entered by the user
-games = []
+
+# Load previously saved games
+try:
+    games = load_games()
+except sqlite3.Error as error:
+    QMessageBox.critical(
+        window,
+        "Database Error",
+        "Unable to load games: " + str(error)
+    )
+    sys.exit(1)
+
+
+# Save changes to the database
+def update_library(updated_games):
+    try:
+        save_games(updated_games)
+        games[:] = updated_games
+        return True
+
+    except sqlite3.Error as error:
+        QMessageBox.warning(
+            window,
+            "Database Error",
+            "Unable to save games: " + str(error)
+        )
+        return False
+
 
 # Create the main content area
 content = QWidget()
@@ -255,12 +283,19 @@ def add_game(existing_game=None):
         }
 
         # Add a new game or update an existing game
-        if existing_game is None:
-            games.append(game)
-        else:
-            existing_game.update(game)
+        updated_games = games.copy()
 
-        dialog.accept()
+        if existing_game is None:
+            updated_games.append(game)
+        else:
+            for index, saved_game in enumerate(updated_games):
+                if saved_game is existing_game:
+                    updated_games[index] = game
+                    break
+
+        # Save the updated library to the database
+        if update_library(updated_games):
+            dialog.accept()
 
     buttons.accepted.connect(save_game)
     buttons.rejected.connect(dialog.reject)
@@ -285,12 +320,15 @@ def remove_game(game):
     )
 
     if confirmation == QMessageBox.Yes:
-        for index, saved_game in enumerate(games):
+        updated_games = games.copy()
+
+        for index, saved_game in enumerate(updated_games):
             if saved_game is game:
-                games.pop(index)
+                updated_games.pop(index)
                 break
 
-        change_page(page_title.text())
+        if update_library(updated_games):
+            change_page(page_title.text())
 
 
 # Connect the Add Game button to the function
