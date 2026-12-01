@@ -25,8 +25,8 @@
 - [x] Create an Add Game window
 - [x] Allow users to manually enter a game's title, genre, and platform
 - [x] Implement game statuses (Not Started, Playing, Completed, Dropped)
-- [ ] Allow users to update game information
-- [ ] Create a function to remove games from the library
+- [x] Allow users to update game information
+- [x] Create a function to remove games from the library
 - [ ] Implement a SQLite database to save and load games
 - [ ] Test all basic functionality and fix errors
 - [ ] Complete at least six meaningful GitHub commits

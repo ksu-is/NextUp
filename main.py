@@ -108,11 +108,28 @@ def create_game_card(game):
     status = QLabel(game["status"])
     status.setObjectName("gameStatus")
 
+    # Create the Edit button
+    edit_button = QPushButton("Edit")
+    edit_button.setObjectName("editGame")
+    edit_button.clicked.connect(
+        lambda checked: add_game(game)
+    )
+
+    # Create the Remove button
+    remove_button = QPushButton("Remove")
+    remove_button.setObjectName("removeGame")
+    remove_button.clicked.connect(
+        lambda checked: remove_game(game)
+    )
+
     card_layout.addLayout(game_info)
     card_layout.addStretch()
     card_layout.addWidget(status)
+    card_layout.addWidget(edit_button)
+    card_layout.addWidget(remove_button)
 
     return card
+
 
 # Display games based on the selected page
 def change_page(page):
@@ -157,10 +174,14 @@ def change_page(page):
     game_layout.addStretch()
 
 # Open the Add Game window
-def add_game():
+def add_game(existing_game=None):
     dialog = QDialog(window)
-    dialog.setWindowTitle("Add Game")
     dialog.setMinimumWidth(400)
+
+    if existing_game is None:
+        dialog.setWindowTitle("Add Game")
+    else:
+        dialog.setWindowTitle("Edit Game")
 
     form_layout = QFormLayout(dialog)
     form_layout.setContentsMargins(25, 25, 25, 25)
@@ -185,18 +206,28 @@ def add_game():
         "Dropped"
     ])
 
-    # Add the fields to the window
+    # Fill in existing information when editing
+    if existing_game is not None:
+        title_input.setText(existing_game["title"])
+        genre_input.setText(existing_game["genre"])
+        platform_input.setText(existing_game["platform"])
+        status_input.setCurrentText(existing_game["status"])
+
+    # Add fields to the window
     form_layout.addRow("Game Title:", title_input)
     form_layout.addRow("Genre:", genre_input)
     form_layout.addRow("Platform:", platform_input)
     form_layout.addRow("Status:", status_input)
 
-    # Create Add Game and Cancel buttons
+    # Create confirmation and Cancel buttons
     buttons = QDialogButtonBox(
         QDialogButtonBox.Ok | QDialogButtonBox.Cancel
     )
 
-    buttons.button(QDialogButtonBox.Ok).setText("Add Game")
+    if existing_game is None:
+        buttons.button(QDialogButtonBox.Ok).setText("Add Game")
+    else:
+        buttons.button(QDialogButtonBox.Ok).setText("Save Changes")
 
     form_layout.addRow(buttons)
 
@@ -216,7 +247,6 @@ def add_game():
             )
             return
 
-        # Create a new game dictionary
         game = {
             "title": title,
             "genre": genre,
@@ -224,20 +254,49 @@ def add_game():
             "status": status
         }
 
-        games.append(game)
+        # Add a new game or update an existing game
+        if existing_game is None:
+            games.append(game)
+        else:
+            existing_game.update(game)
 
         dialog.accept()
 
     buttons.accepted.connect(save_game)
     buttons.rejected.connect(dialog.reject)
 
-    # Refresh the library after adding a game
+    # Refresh the library
     if dialog.exec_() == QDialog.Accepted:
-        change_page("My Library")
+        if existing_game is None:
+            change_page("My Library")
+        else:
+            change_page(page_title.text())
+
+
+# Remove a game from the library
+def remove_game(game):
+    confirmation = QMessageBox.question(
+        window,
+        "Remove Game",
+        "Are you sure you want to remove "
+        + game["title"] + "?",
+        QMessageBox.Yes | QMessageBox.No,
+        QMessageBox.No
+    )
+
+    if confirmation == QMessageBox.Yes:
+        for index, saved_game in enumerate(games):
+            if saved_game is game:
+                games.pop(index)
+                break
+
+        change_page(page_title.text())
 
 
 # Connect the Add Game button to the function
-add_game_button.clicked.connect(add_game)
+add_game_button.clicked.connect(
+    lambda checked: add_game()
+)
 
 # Display the library when NextUp launches
 change_page("My Library")
@@ -386,6 +445,19 @@ window.setStyleSheet("""
 
     QDialog QPushButton:hover {
         background-color: #8983ed;
+    }
+    
+    QPushButton#removeGame {
+        background-color: #3c2932;
+        color: #ed9696;
+        border-radius: 6px;
+        padding: 8px 15px;
+        text-align: center;
+    }
+
+    QPushButton#removeGame:hover {
+        background-color: #60343c;
+        color: white;
     }
     
     QPushButton#playNext {
