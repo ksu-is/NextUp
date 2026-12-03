@@ -34,12 +34,17 @@
 
 ## Future Features
 
-- [ ] Add a priority system for games
-- [ ] Allow users to search and filter their library
+**Due: December 4, 2026**
+
+- [x] Make priority system (Low, Medium, High)
+- [x] Search and filter their library
 - [ ] Create the "What Should I Play Next?" random selector
-- [ ] Add filters to the random selector
-- [ ] Experiment with a graphical interface
+- [ ] Add genre, platform, and priority filters to the random selector
 - [ ] Turn the random selector into a spinning wheel
+- [ ] Improve the graphical interface and visual styling
+- [ ] Test all functionality and fix errors
+- [ ] Finalize README and installation instructions
+- [ ] Complete the Sprint 3 Review and Log
 
 ## Researching Similar Projects
 

@@ -100,6 +100,31 @@ page_description = QLabel()
 page_description.setObjectName("subtitle")
 content_layout.addWidget(page_description)
 
+# Create the search and filter controls
+filter_widget = QWidget()
+filter_layout = QHBoxLayout(filter_widget)
+filter_layout.setContentsMargins(0, 0, 0, 0)
+filter_layout.setSpacing(10)
+
+# Search bar
+search_input = QLineEdit()
+search_input.setPlaceholderText("Search your library...")
+search_input.setClearButtonEnabled(True)
+
+# Priority filter
+priority_filter = QComboBox()
+priority_filter.addItems([
+    "All Priorities",
+    "High",
+    "Medium",
+    "Low"
+])
+
+filter_layout.addWidget(search_input, 1)
+filter_layout.addWidget(priority_filter)
+
+content_layout.addWidget(filter_widget)
+
 # Create a scrollable game library
 scroll_area = QScrollArea()
 scroll_area.setWidgetResizable(True)
@@ -170,32 +195,56 @@ def change_page(page):
         if item.widget() is not None:
             item.widget().deleteLater()
 
-    # Play Next will be implemented in Sprint 3
+    # Play Next will be implemented separately
     if page == "Play Next":
         page_description.setText("Coming in Sprint 3")
         add_game_button.hide()
+        filter_widget.hide()
         game_layout.addStretch()
         return
 
     add_game_button.show()
+    filter_widget.show()
 
-    # Filter the game library
+    # Get the current search and priority filter
+    search_text = search_input.text().strip().lower()
+    selected_priority = priority_filter.currentText()
+
     visible_games = []
 
     for game in games:
-        if page == "My Library" or game["status"] == page:
-            visible_games.append(game)
+
+        # Filter by status
+        if page != "My Library" and game["status"] != page:
+            continue
+
+        # Filter by priority
+        if selected_priority != "All Priorities":
+            if game["priority"] != selected_priority:
+                continue
+
+        # Search title, genre, and platform
+        searchable_text = (
+            game["title"] + " " +
+            game["genre"] + " " +
+            game["platform"]
+        ).lower()
+
+        if search_text not in searchable_text:
+            continue
+
+        visible_games.append(game)
 
     page_description.setText(
         str(len(visible_games)) + " games in this category"
     )
 
-    # Display the selected games
+    # Display the matching games
     for game in visible_games:
         game_layout.addWidget(create_game_card(game))
 
     if len(visible_games) == 0:
-        empty_message = QLabel("No games in this category")
+        empty_message = QLabel("No matching games found")
         empty_message.setObjectName("subtitle")
         game_layout.addWidget(empty_message)
 
@@ -334,6 +383,16 @@ def remove_game(game):
 # Connect the Add Game button to the function
 add_game_button.clicked.connect(
     lambda checked: add_game()
+)
+
+# Refresh the library when search text changes
+search_input.textChanged.connect(
+    lambda text: change_page(page_title.text())
+)
+
+# Refresh the library when priority changes
+priority_filter.currentTextChanged.connect(
+    lambda text: change_page(page_title.text())
 )
 
 # Display the library when NextUp launches
