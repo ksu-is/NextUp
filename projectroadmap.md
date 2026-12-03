@@ -30,14 +30,19 @@
 - [x] Implement a SQLite database to save and load games
 - [x] Test all basic functionality and fix errors
 - [x] Complete at least six meaningful GitHub commits
-- [ ] Complete the Sprint 2 Review and Log
+- [x] Complete the Sprint 2 Review and Log
 
 ## Future Features
 
 **Due: December 4, 2026**
 
+<<<<<<< HEAD
 - [x] Make priority system (Low, Medium, High)
 - [x] Search and filter their library
+=======
+- [ ] make priority system (Low, Medium, High)
+- [ ] Search and filter their library
+>>>>>>> 74b7872139c7dcc8ea27525272bdebf1d3df293f
 - [ ] Create the "What Should I Play Next?" random selector
 - [ ] Add genre, platform, and priority filters to the random selector
 - [ ] Turn the random selector into a spinning wheel
