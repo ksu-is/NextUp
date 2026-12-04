@@ -38,8 +38,8 @@
 
 - [x] Make priority system (Low, Medium, High)
 - [x] Search and filter their library
-- [ ] Create the "What Should I Play Next?" random selector
-- [ ] Add genre, platform, and priority filters to the random selector
+- [x] Create the "What Should I Play Next?" random selector
+- [x] Add genre, platform, and priority filters to the random selector
 - [ ] Turn the random selector into a spinning wheel
 - [ ] Improve the graphical interface and visual styling
 - [ ] Test all functionality and fix errors

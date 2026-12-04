@@ -1,5 +1,6 @@
 
 import sys
+import random
 import sqlite3
 from database import load_games, save_games
 from PyQt5.QtWidgets import (
@@ -161,7 +162,7 @@ def create_game_card(game):
     status = QLabel(game["status"])
     status.setObjectName("gameStatus")
 
-        # Display the game's priority
+    # Display the game's priority
     priority = QLabel(game["priority"])
 
     if game["priority"] == "High":
@@ -206,12 +207,162 @@ def change_page(page):
         if item.widget() is not None:
             item.widget().deleteLater()
 
-    # Play Next will be implemented separately
+    # Display the random game selector
     if page == "Play Next":
-        page_description.setText("Coming in Sprint 3")
+        page_description.setText("What Should I Play Next?")
         add_game_button.hide()
         filter_widget.hide()
+
+        # Find unfinished games
+        eligible_games = []
+
+        for game in games:
+            if game["status"] in ["Not Started", "Playing"]:
+                eligible_games.append(game)
+
+        # Create the selector interface
+        picker = QWidget()
+        picker.setObjectName("gameCard")
+
+        picker_layout = QVBoxLayout(picker)
+        picker_layout.setContentsMargins(25, 25, 25, 25)
+        picker_layout.setSpacing(20)
+
+        picker_title = QLabel("Customize your selection")
+        picker_title.setObjectName("pageTitle")
+
+        # Create the genre filter
+        genre_filter = QComboBox()
+        genre_filter.addItem("All Genres")
+
+        genres = sorted(set(
+            game["genre"] for game in eligible_games
+        ), key=str.lower)
+
+        genre_filter.addItems(genres)
+
+        # Create the platform filter
+        platform_filter = QComboBox()
+        platform_filter.addItem("All Platforms")
+
+        platforms = sorted(set(
+            game["platform"] for game in eligible_games
+        ), key=str.lower)
+
+        platform_filter.addItems(platforms)
+
+        # Create the priority filter
+        picker_priority = QComboBox()
+        picker_priority.addItems([
+            "All Priorities",
+            "High",
+            "Medium",
+            "Low"
+        ])
+
+        # Arrange the filters
+        picker_filters = QFormLayout()
+        picker_filters.setSpacing(10)
+
+        picker_filters.addRow("Genre:", genre_filter)
+        picker_filters.addRow("Platform:", platform_filter)
+        picker_filters.addRow("Priority:", picker_priority)
+
+        # Create the game count and result
+        game_count = QLabel()
+        game_count.setObjectName("subtitle")
+
+        result = QLabel("Let NextUp choose your next game!")
+        result.setObjectName("pickerResult")
+        result.setWordWrap(True)
+
+        pick_button = QPushButton("Pick a Random Game")
+        pick_button.setObjectName("addGame")
+
+        reset_button = QPushButton("Reset Filters")
+        reset_button.setObjectName("editGame")
+
+        # Find games that match the selected filters
+        def get_matching_games():
+            matching_games = []
+
+            for game in eligible_games:
+
+                if genre_filter.currentIndex() != 0:
+                    if game["genre"].lower() != genre_filter.currentText().lower():
+                        continue
+
+                if platform_filter.currentIndex() != 0:
+                    if game["platform"].lower() != platform_filter.currentText().lower():
+                        continue
+
+                if picker_priority.currentIndex() != 0:
+                    if game["priority"] != picker_priority.currentText():
+                        continue
+
+                matching_games.append(game)
+
+            return matching_games
+
+        # Update the number of eligible games
+        def refresh_picker():
+            matching_games = get_matching_games()
+
+            game_count.setText(
+                str(len(matching_games))
+                + " eligible games match your filters"
+            )
+
+            if matching_games:
+                result.setText("Ready to play?")
+                pick_button.setEnabled(True)
+            else:
+                result.setText("No matching games found.")
+                pick_button.setEnabled(False)
+
+        # Randomly select a matching game
+        def pick_game():
+            matching_games = get_matching_games()
+
+            if not matching_games:
+                return
+
+            selected_game = random.choice(matching_games)
+
+            result.setText(
+                selected_game["title"] + "\n"
+                + selected_game["genre"] + " | "
+                + selected_game["platform"] + "\n"
+                + selected_game["priority"] + " Priority"
+            )
+
+        # Reset all filters
+        def reset_filters():
+            genre_filter.setCurrentIndex(0)
+            platform_filter.setCurrentIndex(0)
+            picker_priority.setCurrentIndex(0)
+            refresh_picker()
+
+        # Connect the buttons and filters
+        pick_button.clicked.connect(pick_game)
+        reset_button.clicked.connect(reset_filters)
+
+        genre_filter.currentIndexChanged.connect(refresh_picker)
+        platform_filter.currentIndexChanged.connect(refresh_picker)
+        picker_priority.currentIndexChanged.connect(refresh_picker)
+
+        # Display the selector
+        picker_layout.addWidget(picker_title)
+        picker_layout.addLayout(picker_filters)
+        picker_layout.addWidget(game_count)
+        picker_layout.addWidget(result)
+        picker_layout.addWidget(pick_button)
+        picker_layout.addWidget(reset_button)
+
+        game_layout.addWidget(picker)
         game_layout.addStretch()
+
+        refresh_picker()
         return
 
     add_game_button.show()
