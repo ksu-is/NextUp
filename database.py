@@ -17,14 +17,29 @@ def load_games():
                     title TEXT NOT NULL,
                     genre TEXT NOT NULL,
                     platform TEXT NOT NULL,
-                    status TEXT NOT NULL
+                    status TEXT NOT NULL,
+                    priority TEXT NOT NULL DEFAULT 'Medium'
                 )
             """)
+
+            # Update older databases to support priorities
+            columns = connection.execute(
+                "PRAGMA table_info(games)"
+            ).fetchall()
+
+            column_names = [column[1] for column in columns]
+
+            if "priority" not in column_names:
+                connection.execute("""
+                    ALTER TABLE games
+                    ADD COLUMN priority TEXT NOT NULL
+                    DEFAULT 'Medium'
+                """)
 
             connection.row_factory = sqlite3.Row
 
             rows = connection.execute("""
-                SELECT title, genre, platform, status
+                SELECT title, genre, platform, status, priority
                 FROM games
                 ORDER BY id
             """).fetchall()
@@ -39,6 +54,10 @@ def save_games(games):
             connection.execute("DELETE FROM games")
 
             connection.executemany("""
-                INSERT INTO games (title, genre, platform, status)
-                VALUES (:title, :genre, :platform, :status)
+                INSERT INTO games (
+                    title, genre, platform, status, priority
+                )
+                VALUES (
+                    :title, :genre, :platform, :status, :priority
+                )
             """, games)

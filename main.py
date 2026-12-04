@@ -161,6 +161,16 @@ def create_game_card(game):
     status = QLabel(game["status"])
     status.setObjectName("gameStatus")
 
+        # Display the game's priority
+    priority = QLabel(game["priority"])
+
+    if game["priority"] == "High":
+        priority.setObjectName("priorityHigh")
+    elif game["priority"] == "Medium":
+        priority.setObjectName("priorityMedium")
+    else:
+        priority.setObjectName("priorityLow")
+
     # Create the Edit button
     edit_button = QPushButton("Edit")
     edit_button.setObjectName("editGame")
@@ -177,6 +187,7 @@ def create_game_card(game):
 
     card_layout.addLayout(game_info)
     card_layout.addStretch()
+    card_layout.addWidget(priority)
     card_layout.addWidget(status)
     card_layout.addWidget(edit_button)
     card_layout.addWidget(remove_button)
@@ -283,6 +294,15 @@ def add_game(existing_game=None):
         "Dropped"
     ])
 
+ # Create the priority dropdown
+    priority_input = QComboBox()
+    priority_input.addItems([
+        "Low",
+        "Medium",
+        "High"
+    ])
+    priority_input.setCurrentText("Medium")
+
     # Fill in existing information when editing
     if existing_game is not None:
         title_input.setText(existing_game["title"])
@@ -295,6 +315,7 @@ def add_game(existing_game=None):
     form_layout.addRow("Genre:", genre_input)
     form_layout.addRow("Platform:", platform_input)
     form_layout.addRow("Status:", status_input)
+    form_layout.addRow("Priority:", priority_input)
 
     # Create confirmation and Cancel buttons
     buttons = QDialogButtonBox(
@@ -314,6 +335,7 @@ def add_game(existing_game=None):
         genre = genre_input.text().strip()
         platform = platform_input.text().strip()
         status = status_input.currentText()
+        priority = priority_input.currentText()
 
         # Make sure all fields are completed
         if not title or not genre or not platform:
@@ -328,7 +350,8 @@ def add_game(existing_game=None):
             "title": title,
             "genre": genre,
             "platform": platform,
-            "status": status
+            "status": status,
+            "priority": priority
         }
 
         # Add a new game or update an existing game
@@ -557,6 +580,24 @@ window.setStyleSheet("""
         color: white;
     }
     
+       QLabel#priorityHigh {
+        color: #f29a9a;
+        font-weight: bold;
+        padding: 5px;
+    }
+
+    QLabel#priorityMedium {
+        color: #e5c17b;
+        font-weight: bold;
+        padding: 5px;
+    }
+
+    QLabel#priorityLow {
+        color: #8acba7;
+        font-weight: bold;
+        padding: 5px;
+    }
+
     QPushButton#playNext {
         background-color: #7771dc;
         color: white;

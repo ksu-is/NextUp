@@ -36,13 +36,8 @@
 
 **Due: December 4, 2026**
 
-<<<<<<< HEAD
 - [x] Make priority system (Low, Medium, High)
 - [x] Search and filter their library
-=======
-- [ ] make priority system (Low, Medium, High)
-- [ ] Search and filter their library
->>>>>>> 74b7872139c7dcc8ea27525272bdebf1d3df293f
 - [ ] Create the "What Should I Play Next?" random selector
 - [ ] Add genre, platform, and priority filters to the random selector
 - [ ] Turn the random selector into a spinning wheel
