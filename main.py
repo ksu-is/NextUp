@@ -3,6 +3,7 @@ import sys
 import random
 import sqlite3
 from database import load_games, save_games
+from wheel_widget import GameWheel
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget,
     QHBoxLayout, QVBoxLayout, QLabel, QPushButton,
@@ -267,6 +268,9 @@ def change_page(page):
         picker_filters.addRow("Genre:", genre_filter)
         picker_filters.addRow("Platform:", platform_filter)
         picker_filters.addRow("Priority:", picker_priority)
+        
+        # Create the spinning wheel
+        wheel = GameWheel()
 
         # Create the game count and result
         game_count = QLabel()
@@ -276,7 +280,7 @@ def change_page(page):
         result.setObjectName("pickerResult")
         result.setWordWrap(True)
 
-        pick_button = QPushButton("Pick a Random Game")
+        pick_button = QPushButton("Spin the Wheel")
         pick_button.setObjectName("addGame")
 
         reset_button = QPushButton("Reset Filters")
@@ -307,6 +311,8 @@ def change_page(page):
         # Update the number of eligible games
         def refresh_picker():
             matching_games = get_matching_games()
+            
+            wheel.set_games(matching_games)
 
             game_count.setText(
                 str(len(matching_games))
@@ -320,21 +326,31 @@ def change_page(page):
                 result.setText("No matching games found.")
                 pick_button.setEnabled(False)
 
-        # Randomly select a matching game
+               # Start the spinning wheel
         def pick_game():
-            matching_games = get_matching_games()
-
-            if not matching_games:
+            if not get_matching_games():
                 return
 
-            selected_game = random.choice(matching_games)
+            pick_button.setEnabled(False)
+            result.setText("Choosing your next game...")
 
+            wheel.spin()
+
+        # Display the selected game
+        def show_winner(selected_game):
             result.setText(
-                selected_game["title"] + "\n"
+                "Your next game is:\n"
+                + selected_game["title"] + "\n"
                 + selected_game["genre"] + " | "
                 + selected_game["platform"] + "\n"
                 + selected_game["priority"] + " Priority"
             )
+
+            pick_button.setEnabled(True)
+
+        wheel.finished.connect(show_winner)
+
+
 
         # Reset all filters
         def reset_filters():
@@ -355,6 +371,7 @@ def change_page(page):
         picker_layout.addWidget(picker_title)
         picker_layout.addLayout(picker_filters)
         picker_layout.addWidget(game_count)
+        picker_layout.addWidget(wheel)
         picker_layout.addWidget(result)
         picker_layout.addWidget(pick_button)
         picker_layout.addWidget(reset_button)
@@ -749,6 +766,15 @@ window.setStyleSheet("""
         padding: 5px;
     }
 
+        QLabel#pickerResult {
+        color: #a6a2ff;
+        font-size: 24px;
+        font-weight: bold;
+        background-color: #20232d;
+        border-radius: 8px;
+        padding: 20px;
+    }
+    
     QPushButton#playNext {
         background-color: #7771dc;
         color: white;

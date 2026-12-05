@@ -40,7 +40,7 @@
 - [x] Search and filter their library
 - [x] Create the "What Should I Play Next?" random selector
 - [x] Add genre, platform, and priority filters to the random selector
-- [ ] Turn the random selector into a spinning wheel
+- [x] Turn the random selector into a spinning wheel
 - [ ] Improve the graphical interface and visual styling
 - [ ] Test all functionality and fix errors
 - [ ] Finalize README and installation instructions
