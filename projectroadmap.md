@@ -44,7 +44,7 @@
 - [x] Improve visual styling for priorities and the spinning wheel
 - [x] Test all functionality and fix errors
 - [x] Finalize README and installation instructions
-- [ ] Complete the Sprint 3 Review and Log
+- [x] Complete the Sprint 3 Review and Log
 
 ## Researching Similar Projects
 
