@@ -41,9 +41,9 @@
 - [x] Create the "What Should I Play Next?" random selector
 - [x] Add genre, platform, and priority filters to the random selector
 - [x] Turn the random selector into a spinning wheel
-- [ ] Improve the graphical interface and visual styling
-- [ ] Test all functionality and fix errors
-- [ ] Finalize README and installation instructions
+- [x] Improve visual styling for priorities and the spinning wheel
+- [x] Test all functionality and fix errors
+- [x] Finalize README and installation instructions
 - [ ] Complete the Sprint 3 Review and Log
 
 ## Researching Similar Projects
